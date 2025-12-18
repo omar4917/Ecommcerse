@@ -1,0 +1,50 @@
+/* Custom styles for E-commerce */
+
+/* Product cards */
+.card-product-grid .img-wrap {
+    height: 200px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8f9fa;
+}
+
+.card-product-grid .img-wrap img {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+/* Product detail page */
+.gallery-wrap .img-big-wrap {
+    max-height: 400px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8f9fa;
+}
+
+.gallery-wrap .img-big-wrap img {
+    max-height: 400px;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+/* Price styling */
+.price {
+    color: #333;
+    font-weight: 600;
+}
+
+/* Fix height for product cards */
+.fix-height {
+    min-height: 80px;
+}
+
+/* Item option select */
+.item-option-select {
+    width: 100%;
+    padding: 0 15px;
+}

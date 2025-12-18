@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load currency_tags %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="section-intro padding-y-sm bg-primary text-white text-center py-5">
+    <div class="container">
+        <h1>Welcome to GreatKart</h1>
+        <p>Best collection of Dresses, Shoes and more.</p>
+        <a href="{% url 'store' %}" class="btn btn-warning">Shop Now</a>
+    </div>
+</section>
+
+<!-- Popular Products -->
+<section class="section-content padding-y bg-light py-5">
+    <div class="container">
+
+        <header class="section-heading mb-4">
+            <h3 class="section-title">Popular Products</h3>
+        </header>
+
+        <div class="row">
+            {% for product in products %}
+            <div class="col-md-3">
+                <div class="card card-product-grid">
+                    <a href="{{ product.get_url }}" class="img-wrap">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}">
+                        {% else %}
+                        <img src="https://via.placeholder.com/150" alt="No image">
+                        {% endif %}
+                    </a>
+                    <figcaption class="info-wrap">
+                        <a href="{{ product.get_url }}" class="title">{{ product.product_name }}</a>
+                        <div class="price mt-1">${{ product.price }} {% currency_price product.price %}</div>
+                    </figcaption>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+{% endblock %}
