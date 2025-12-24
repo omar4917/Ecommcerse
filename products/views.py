@@ -43,6 +43,9 @@ def product_detail(request, category_slug, product_slug):
     return render(request, 'store/product_detail.html', context)
 
 def search(request):
+    products = []
+    product_count = 0
+    keyword = ''
     if 'keyword' in request.GET:
         keyword = request.GET['keyword']
         if keyword:
@@ -51,5 +54,6 @@ def search(request):
     context = {
         'products': products,
         'product_count': product_count,
+        'keyword': keyword,
     }
     return render(request, 'store/store.html', context)

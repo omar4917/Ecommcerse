@@ -1,0 +1,519 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Orders - GreatKart{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header">
+    <div class="container">
+        <div class="header-content">
+            <h1><i class="fas fa-shopping-bag me-3"></i>My Orders</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">My Orders</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</section>
+
+<section class="orders-section">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Sidebar -->
+            <aside class="col-lg-3 col-md-4">
+                {% include 'includes/dashboard_sidebar.html' %}
+            </aside>
+
+            <!-- Orders Content -->
+            <main class="col-lg-9 col-md-8">
+                {% if orders %}
+                <div class="orders-summary mb-4">
+                    <div class="summary-card">
+                        <div class="summary-icon total">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="summary-info">
+                            <span>Total Orders</span>
+                            <strong>{{ orders.count }}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="orders-list">
+                    {% for order in orders %}
+                    <div class="order-card animate-fadeInUp" style="animation-delay: {{ forloop.counter0 }}00ms">
+                        <div class="order-header">
+                            <div class="order-id">
+                                <span class="label">Order</span>
+                                <strong>#{{ order.order_number }}</strong>
+                            </div>
+                            <div class="order-date">
+                                <i class="fas fa-calendar-alt me-1"></i>
+                                {{ order.created_at|date:"M d, Y" }}
+                            </div>
+                            <div class="order-status status-{{ order.status|lower }}">
+                                <i class="fas fa-circle me-1"></i>{{ order.status }}
+                            </div>
+                        </div>
+
+                        <div class="order-body">
+                            <div class="order-products">
+                                {% for item in order.orderproduct_set.all %}
+                                <div class="product-item">
+                                    {% if item.product.image %}<img src="{{ item.product.image.url }}" alt="Product">{%
+                                    else %}<img src="{% static 'images/no-image.png' %}" alt="No Image">{% endif %}
+                                    <div class="product-info">
+                                        <h6>{{ item.product.product_name }}</h6>
+                                        <span class="qty">Qty: {{ item.quantity }}</span>
+                                    </div>
+                                    <div class="product-price">৳{{ item.product_price }}</div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="order-footer">
+                            <div class="order-total">
+                                <span>Total:</span>
+                                <strong>৳{{ order.order_total|floatformat:0 }}</strong>
+                            </div>
+                            <div class="order-actions">
+                                <a href="#" class="btn-order-detail" data-bs-toggle="modal"
+                                    data-bs-target="#orderModal{{ order.id }}">
+                                    <i class="fas fa-eye me-1"></i>View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Detail Modal -->
+                    <div class="modal fade" id="orderModal{{ order.id }}" tabindex="-1">
+                        <div class="modal-dialog modal-lg modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">
+                                        <i class="fas fa-box me-2"></i>Order #{{ order.order_number }}
+                                    </h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="detail-section">
+                                                <h6><i class="fas fa-truck me-2"></i>Shipping Address</h6>
+                                                <p class="mb-1">{{ order.full_name }}</p>
+                                                <p class="mb-1">{{ order.full_address }}</p>
+                                                <p class="mb-1">{{ order.city }}, {{ order.state }}</p>
+                                                <p class="mb-1">{{ order.country }}</p>
+                                                <p class="mb-0"><i class="fas fa-phone me-1"></i>{{ order.phone }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="detail-section">
+                                                <h6><i class="fas fa-file-invoice me-2"></i>Order Summary</h6>
+                                                <div class="summary-row">
+                                                    <span>Subtotal:</span>
+                                                    <span>৳{{ order.order_total|floatformat:0 }}</span>
+                                                </div>
+                                                <div class="summary-row">
+                                                    <span>Tax:</span>
+                                                    <span>৳{{ order.tax|floatformat:0 }}</span>
+                                                </div>
+                                                <div class="summary-row total">
+                                                    <span>Total:</span>
+                                                    <strong>৳{{ order.order_total|floatformat:0 }}</strong>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="products-section mt-4">
+                                        <h6><i class="fas fa-shopping-cart me-2"></i>Products</h6>
+                                        <div class="modal-products">
+                                            {% for item in order.orderproduct_set.all %}
+                                            <div class="modal-product-item">
+                                                {% if item.product.image %}<img src="{{ item.product.image.url }}"
+                                                    alt="Product">{% else %}<img
+                                                    src="{% static 'images/no-image.png' %}" alt="No Image">{% endif %}
+                                                <div class="info">
+                                                    <strong>{{ item.product.product_name }}</strong>
+                                                    <span>Qty: {{ item.quantity }} × ৳{{
+                                                        item.product_price|floatformat:0 }}</span>
+                                                </div>
+                                                <div class="subtotal">৳{{ item.product_price|floatformat:0 }}</div>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-orders">
+                    <div class="empty-icon">
+                        <i class="fas fa-shopping-basket"></i>
+                    </div>
+                    <h4>No orders yet</h4>
+                    <p>Looks like you haven't placed any orders yet. Start shopping to see your orders here!</p>
+                    <a href="{% url 'store' %}" class="btn btn-primary">
+                        <i class="fas fa-store me-2"></i>Browse Store
+                    </a>
+                </div>
+                {% endif %}
+            </main>
+        </div>
+    </div>
+</section>
+
+<style>
+    /* Page Header */
+    .page-header {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        padding: 2.5rem 0;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at 20% 50%, rgba(37, 99, 235, 0.2) 0%, transparent 40%);
+    }
+
+    .header-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .page-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .breadcrumb {
+        background: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .breadcrumb-item a {
+        color: rgba(255, 255, 255, 0.7);
+        text-decoration: none;
+    }
+
+    .breadcrumb-item.active {
+        color: #f59e0b;
+    }
+
+    /* Orders Section */
+    .orders-section {
+        padding: 2rem 0 4rem;
+    }
+
+    /* Summary Card */
+    .orders-summary {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .summary-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .summary-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        color: white;
+    }
+
+    .summary-icon.total {
+        background: linear-gradient(135deg, #2563eb, #3b82f6);
+    }
+
+    .summary-info span {
+        color: #64748b;
+        font-size: 0.875rem;
+    }
+
+    .summary-info strong {
+        display: block;
+        font-size: 1.5rem;
+        color: #1e293b;
+    }
+
+    /* Order Cards */
+    .order-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .order-card:hover {
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        transform: translateY(-3px);
+    }
+
+    .order-header {
+        padding: 1rem 1.5rem;
+        background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .order-id .label {
+        color: #64748b;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .order-id strong {
+        display: block;
+        color: #1e293b;
+        font-size: 1rem;
+    }
+
+    .order-date {
+        color: #64748b;
+        font-size: 0.875rem;
+    }
+
+    .order-status {
+        margin-left: auto;
+        padding: 0.35rem 1rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .status-new {
+        background: rgba(37, 99, 235, 0.1);
+        color: #2563eb;
+    }
+
+    .status-accepted {
+        background: rgba(245, 158, 11, 0.1);
+        color: #f59e0b;
+    }
+
+    .status-completed,
+    .status-delivered {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+    }
+
+    .status-cancelled {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+    }
+
+    .order-body {
+        padding: 1.5rem;
+    }
+
+    .product-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.75rem;
+        background: #f8fafc;
+        border-radius: 10px;
+        margin-bottom: 0.5rem;
+    }
+
+    .product-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .product-item img {
+        width: 50px;
+        height: 50px;
+        object-fit: cover;
+        border-radius: 8px;
+    }
+
+    .product-info h6 {
+        margin: 0;
+        font-size: 0.9rem;
+        color: #1e293b;
+    }
+
+    .product-info .qty {
+        font-size: 0.75rem;
+        color: #64748b;
+    }
+
+    .product-price {
+        margin-left: auto;
+        font-weight: 600;
+        color: #2563eb;
+    }
+
+    .order-footer {
+        padding: 1rem 1.5rem;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .order-total span {
+        color: #64748b;
+        margin-right: 0.5rem;
+    }
+
+    .order-total strong {
+        font-size: 1.25rem;
+        color: #1e293b;
+    }
+
+    .btn-order-detail {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.875rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-order-detail:hover {
+        color: #1d4ed8;
+    }
+
+    /* Modal Styles */
+    .modal-content {
+        border: none;
+        border-radius: 16px;
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+        color: white;
+        border-radius: 16px 16px 0 0;
+    }
+
+    .modal-header .btn-close {
+        filter: invert(1);
+    }
+
+    .detail-section {
+        background: #f8fafc;
+        padding: 1rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+    }
+
+    .detail-section h6 {
+        color: #1e293b;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.35rem 0;
+        color: #64748b;
+    }
+
+    .summary-row.total {
+        border-top: 1px solid #e2e8f0;
+        padding-top: 0.75rem;
+        margin-top: 0.5rem;
+        color: #1e293b;
+    }
+
+    .modal-product-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.75rem;
+        background: #f8fafc;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+    }
+
+    .modal-product-item img {
+        width: 45px;
+        height: 45px;
+        object-fit: cover;
+        border-radius: 6px;
+    }
+
+    .modal-product-item .info strong {
+        display: block;
+        font-size: 0.875rem;
+    }
+
+    .modal-product-item .info span {
+        font-size: 0.75rem;
+        color: #64748b;
+    }
+
+    .modal-product-item .subtotal {
+        margin-left: auto;
+        font-weight: 600;
+        color: #2563eb;
+    }
+
+    /* Empty State */
+    .empty-orders {
+        background: white;
+        border-radius: 16px;
+        padding: 4rem 2rem;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .empty-icon {
+        width: 100px;
+        height: 100px;
+        margin: 0 auto 1.5rem;
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(37, 99, 235, 0.05));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: #2563eb;
+    }
+
+    .empty-orders h4 {
+        color: #1e293b;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-orders p {
+        color: #64748b;
+        margin-bottom: 1.5rem;
+    }
+</style>
+{% endblock %}

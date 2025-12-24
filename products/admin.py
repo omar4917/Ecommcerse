@@ -12,8 +12,8 @@ class CategoryAdmin(admin.ModelAdmin):
 
     def cat_image_preview(self, obj):
         if obj.cat_image:
-            return format_html('<img src="{}" width="30" style="border-radius:50%;">'.format(obj.cat_image.url))
-        return ""
+            return format_html('<img src="{}" width="30" style="border-radius:50%;">', obj.cat_image.url)
+        return "-"
 
 class ProductAdmin(admin.ModelAdmin):
     list_display = ('product_name', 'price', 'stock', 'category', 'modified_date', 'is_available')
@@ -28,4 +28,4 @@ class VariationAdmin(admin.ModelAdmin):
 admin.site.register(Category, CategoryAdmin)
 admin.site.register(Product, ProductAdmin)
 admin.site.register(Variation, VariationAdmin)
-admin.site.register(ProductImage)
+# ProductImage is managed inline within Product admin, no separate section needed

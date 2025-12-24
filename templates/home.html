@@ -4,42 +4,82 @@
 
 {% block content %}
 <!-- Hero Section -->
-<section class="section-intro padding-y-sm bg-primary text-white text-center py-5">
-    <div class="container">
+<section class="hero-section">
+    <div class="container text-center">
         <h1>Welcome to GreatKart</h1>
-        <p>Best collection of Dresses, Shoes and more.</p>
-        <a href="{% url 'store' %}" class="btn btn-warning">Shop Now</a>
+        <p class="mb-4">Discover premium products at unbeatable prices</p>
+        <a href="{% url 'store' %}" class="btn btn-secondary btn-lg">Shop Now</a>
     </div>
 </section>
 
 <!-- Popular Products -->
-<section class="section-content padding-y bg-light py-5">
+<section class="py-5">
     <div class="container">
-
-        <header class="section-heading mb-4">
-            <h3 class="section-title">Popular Products</h3>
-        </header>
+        <h2 class="section-title">Popular Products</h2>
 
         <div class="row">
-            {% for product in products %}
-            <div class="col-md-3">
-                <div class="card card-product-grid">
-                    <a href="{{ product.get_url }}" class="img-wrap">
-                        {% if product.image %}
-                        <img src="{{ product.image.url }}">
-                        {% else %}
-                        <img src="https://via.placeholder.com/150" alt="No image">
-                        {% endif %}
+            {% for product in products|slice:":8" %}
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4 animate-fadeInUp"
+                style="animation-delay: {{ forloop.counter0 }}00ms;">
+                <div class="product-card">
+                    <a href="{{ product.get_url }}">
+                        <div class="img-wrap">
+                            {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.product_name }}">
+                            {% else %}
+                            <img src="https://via.placeholder.com/300x300?text={{ product.product_name|urlencode }}"
+                                alt="{{ product.product_name }}">
+                            {% endif %}
+                        </div>
                     </a>
-                    <figcaption class="info-wrap">
+                    <div class="info-wrap">
                         <a href="{{ product.get_url }}" class="title">{{ product.product_name }}</a>
-                        <div class="price mt-1">${{ product.price }} {% currency_price product.price %}</div>
-                    </figcaption>
+                        <div class="price">${{ product.price }} {% currency_price product.price %}</div>
+                    </div>
                 </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <h4 class="text-muted">No products available yet.</h4>
+                <p>Check back soon for amazing deals!</p>
             </div>
             {% endfor %}
         </div>
 
+        {% if products %}
+        <div class="text-center mt-4">
+            <a href="{% url 'store' %}" class="btn btn-outline-primary btn-lg">View All Products</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5" style="background: white;">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-4 mb-4">
+                <div class="p-4">
+                    <i class="fas fa-shipping-fast fa-3x text-primary mb-3"></i>
+                    <h5>Free Shipping</h5>
+                    <p class="text-muted">On orders over $50</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="p-4">
+                    <i class="fas fa-headset fa-3x text-primary mb-3"></i>
+                    <h5>24/7 Support</h5>
+                    <p class="text-muted">Always here to help</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="p-4">
+                    <i class="fas fa-undo fa-3x text-primary mb-3"></i>
+                    <h5>Easy Returns</h5>
+                    <p class="text-muted">30-day return policy</p>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 {% endblock %}

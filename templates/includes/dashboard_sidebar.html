@@ -1,0 +1,217 @@
+<!-- Dashboard Sidebar Component -->
+<div class="sidebar-card">
+    <div class="profile-mini">
+        <div class="avatar-wrapper">
+            {% if userprofile.profile_picture %}
+            <img src="{{ userprofile.profile_picture.url }}" alt="Profile" class="avatar-img">
+            {% else %}
+            <div class="avatar-placeholder">
+                <i class="fas fa-user"></i>
+            </div>
+            {% endif %}
+            <span class="status-dot"></span>
+        </div>
+        <div class="profile-info">
+            <h5>{{ user.first_name|default:user.username }}</h5>
+            <span class="member-since"><i class="fas fa-calendar-alt me-1"></i>Member since {{ user.date_joined|date:"M
+                Y" }}</span>
+        </div>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="{% url 'dashboard' %}"
+            class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            <i class="fas fa-th-large"></i>
+            <span>Dashboard</span>
+            <i class="fas fa-chevron-right arrow"></i>
+        </a>
+        <a href="{% url 'my_orders' %}"
+            class="nav-item {% if request.resolver_match.url_name == 'my_orders' %}active{% endif %}">
+            <i class="fas fa-shopping-bag"></i>
+            <span>My Orders</span>
+            <i class="fas fa-chevron-right arrow"></i>
+        </a>
+        <a href="{% url 'edit_profile' %}"
+            class="nav-item {% if request.resolver_match.url_name == 'edit_profile' %}active{% endif %}">
+            <i class="fas fa-user-edit"></i>
+            <span>Edit Profile</span>
+            <i class="fas fa-chevron-right arrow"></i>
+        </a>
+        <a href="{% url 'change_password' %}"
+            class="nav-item {% if request.resolver_match.url_name == 'change_password' %}active{% endif %}">
+            <i class="fas fa-lock"></i>
+            <span>Change Password</span>
+            <i class="fas fa-chevron-right arrow"></i>
+        </a>
+        <a href="{% url 'logout' %}" class="nav-item logout">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+            <i class="fas fa-chevron-right arrow"></i>
+        </a>
+    </nav>
+</div>
+
+<style>
+    /* Sidebar Card */
+    .sidebar-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        position: sticky;
+        top: 100px;
+    }
+
+    .profile-mini {
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        text-align: center;
+    }
+
+    .avatar-wrapper {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 1rem;
+    }
+
+    .avatar-img {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .avatar-placeholder {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: white;
+    }
+
+    .status-dot {
+        position: absolute;
+        bottom: 5px;
+        right: 5px;
+        width: 16px;
+        height: 16px;
+        background: #10b981;
+        border: 3px solid white;
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+        0%,
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        50% {
+            transform: scale(1.2);
+            opacity: 0.7;
+        }
+    }
+
+    .profile-info h5 {
+        color: white;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .member-since {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.75rem;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar-nav {
+        padding: 1rem 0;
+    }
+
+    .sidebar-nav .nav-item {
+        display: flex;
+        align-items: center;
+        padding: 0.875rem 1.5rem;
+        color: #64748b;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .sidebar-nav .nav-item::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: linear-gradient(135deg, #2563eb, #3b82f6);
+        transform: scaleY(0);
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar-nav .nav-item:hover,
+    .sidebar-nav .nav-item.active {
+        color: #2563eb;
+        background: linear-gradient(90deg, rgba(37, 99, 235, 0.08) 0%, transparent 100%);
+    }
+
+    .sidebar-nav .nav-item:hover::before,
+    .sidebar-nav .nav-item.active::before {
+        transform: scaleY(1);
+    }
+
+    .sidebar-nav .nav-item i:first-child {
+        width: 20px;
+        text-align: center;
+        margin-right: 12px;
+        font-size: 1rem;
+    }
+
+    .sidebar-nav .nav-item span {
+        flex: 1;
+        font-weight: 500;
+    }
+
+    .sidebar-nav .nav-item .arrow {
+        font-size: 0.75rem;
+        opacity: 0;
+        transform: translateX(-10px);
+        transition: all 0.3s ease;
+    }
+
+    .sidebar-nav .nav-item:hover .arrow {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    .sidebar-nav .nav-item.logout {
+        color: #ef4444;
+        margin-top: 0.5rem;
+        border-top: 1px solid #e2e8f0;
+        padding-top: 1rem;
+    }
+
+    .sidebar-nav .nav-item.logout:hover {
+        background: linear-gradient(90deg, rgba(239, 68, 68, 0.08) 0%, transparent 100%);
+    }
+
+    .sidebar-nav .nav-item.logout::before {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+
+    @media (max-width: 991px) {
+        .sidebar-card {
+            position: relative;
+            top: 0;
+        }
+    }
+</style>

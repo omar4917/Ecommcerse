@@ -1,108 +1,520 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block content %}
-<section class="section-content padding-y bg">
-    <div class="container">
+{% block title %}Payment - GreatKart{% endblock %}
 
-        <h4 class="text-center mb-10">Review Your Order and Make Payment</h4>
-        <div class="row">
-            <aside class="col-lg-8">
-                <div class="card">
-                    <h5 class="card-header">Billing Address</h5>
-                    <div class="card-body">
-                        <p class="card-text mb-0">{{ order.full_name }}</p>
-                        <p class="card-text mb-0">{{ order.full_address }}</p>
-                        <p class="card-text mb-0">{{ order.city }}, {{ order.state }}</p>
-                        <p class="card-text mb-0">{{ order.country }}</p>
-                        <p class="card-text mb-0">{{ order.email }}</p>
-                        <p class="card-text mb-0">{{ order.phone }}</p>
-                        {% if order.order_note %}
-                        <b>Order Note: </b> {{ order.order_note }}
-                        {% endif %}
-                    </div>
+{% block content %}
+<section class="payment-section">
+    <div class="container">
+        <div class="payment-header text-center mb-5">
+            <div class="progress-steps">
+                <div class="step completed">
+                    <div class="step-icon"><i class="fas fa-shopping-cart"></i></div>
+                    <span>Cart</span>
                 </div>
-                <div class="card">
-                    <h5 class="card-header">Payment Method</h5>
-                    <div class="card-body">
-                        <p class="card-text">Cash on Delivery (COD)</p>
-                    </div>
+                <div class="step-line completed"></div>
+                <div class="step completed">
+                    <div class="step-icon"><i class="fas fa-map-marker-alt"></i></div>
+                    <span>Checkout</span>
                 </div>
-                <div class="card">
-                    <h5 class="card-header">Review Products</h5>
-                    <div class="card-body">
-                        <table class="table table-borderless table-shopping-cart">
-                            <thead class="text-muted">
-                                <tr class="small text-uppercase">
-                                    <th scope="col">Product</th>
-                                    <th scope="col" width="120">Quantity</th>
-                                    <th scope="col" width="120">Price</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for cart_item in cart_items %}
-                                <tr>
-                                    <td>
-                                        <figure class="itemside align-items-center">
-                                            <div class="aside"><img src="{{ cart_item.product.image.url }}"
-                                                    class="img-sm" style="width: 50px;"></div>
-                                            <figcaption class="info">
-                                                <a href="{{ cart_item.product.get_url }}" class="title text-dark">{{
-                                                    cart_item.product.product_name }}</a>
-                                                <p class="text-muted small">
-                                                    {% if cart_item.variations.all %}
-                                                    {% for item in cart_item.variations.all %}
-                                                    {{ item.variation_category | capfirst }} : {{ item.variation_value |
-                                                    capfirst }} <br>
-                                                    {% endfor %}
-                                                    {% endif %}
-                                                </p>
-                                            </figcaption>
-                                        </figure>
-                                    </td>
-                                    <td>
-                                        <label>{{ cart_item.quantity }}</label>
-                                    </td>
-                                    <td>
-                                        <div class="price-wrap">
-                                            <var class="price">${{ cart_item.sub_total }}</var>
-                                            <small class="text-muted"> ${{ cart_item.product.price }} each </small>
-                                        </div>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
+                <div class="step-line completed"></div>
+                <div class="step active">
+                    <div class="step-icon"><i class="fas fa-credit-card"></i></div>
+                    <span>Payment</span>
                 </div>
-            </aside>
-            <aside class="col-lg-4">
-                <div class="card">
-                    <div class="card-body">
-                        <dl class="dlist-align">
-                            <dt>Total price:</dt>
-                            <dd class="text-right">${{ total }}</dd>
-                        </dl>
-                        <dl class="dlist-align">
-                            <dt>Tax:</dt>
-                            <dd class="text-right"> ${{ tax }}</dd>
-                        </dl>
-                        <dl class="dlist-align">
-                            <dt>Total:</dt>
-                            <dd class="text-right text-dark b"><strong>${{ grand_total }}</strong></dd>
-                        </dl>
-                        <hr>
-                        <p class="text-center mb-3">
-                            <img src="{% static './images/misc/payments.png' %}" height="26">
-                        </p>
-                        <button id="make-payment" class="btn btn-primary btn-block"> Confirm Cash On Delivery </button>
-                    </div>
+                <div class="step-line"></div>
+                <div class="step">
+                    <div class="step-icon"><i class="fas fa-check"></i></div>
+                    <span>Complete</span>
                 </div>
-            </aside>
+            </div>
         </div>
 
+        <div class="row g-4">
+            <!-- Order Details -->
+            <div class="col-lg-8">
+                <!-- Billing Address Card -->
+                <div class="payment-card mb-4 animate-fadeInUp">
+                    <div class="card-header-custom">
+                        <h5><i class="fas fa-truck me-2"></i>Shipping Address</h5>
+                    </div>
+                    <div class="card-body-custom">
+                        <div class="address-info">
+                            <div class="info-row">
+                                <i class="fas fa-user"></i>
+                                <span>{{ order.full_name }}</span>
+                            </div>
+                            <div class="info-row">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>{{ order.full_address }}, {{ order.city }}, {{ order.state }}, {{ order.country
+                                    }}</span>
+                            </div>
+                            <div class="info-row">
+                                <i class="fas fa-envelope"></i>
+                                <span>{{ order.email }}</span>
+                            </div>
+                            <div class="info-row">
+                                <i class="fas fa-phone"></i>
+                                <span>{{ order.phone }}</span>
+                            </div>
+                            {% if order.order_note %}
+                            <div class="info-row note">
+                                <i class="fas fa-sticky-note"></i>
+                                <span><strong>Note:</strong> {{ order.order_note }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Method Card -->
+                <div class="payment-card mb-4 animate-fadeInUp" style="animation-delay: 0.1s">
+                    <div class="card-header-custom">
+                        <h5><i class="fas fa-wallet me-2"></i>Payment Method</h5>
+                    </div>
+                    <div class="card-body-custom">
+                        <div class="payment-methods">
+                            <!-- bKash Option -->
+                            <label class="payment-option" onclick="selectPayment(this, 'bkash')">
+                                <input type="radio" name="payment_method" value="bkash">
+                                <div class="option-content">
+                                    <div class="option-icon bkash">
+                                        <img src="https://www.logo.wine/a/logo/BKash/BKash-bKash-Logo.wine.svg"
+                                            alt="bKash" style="width: 40px; height: 40px;">
+                                    </div>
+                                    <div class="option-info">
+                                        <strong>bKash</strong>
+                                        <span>Send Money to: <strong style="color: #e2136e;">01319899171</strong></span>
+                                    </div>
+                                    <div class="option-check">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <!-- Nagad Option -->
+                            <label class="payment-option" onclick="selectPayment(this, 'nagad')">
+                                <input type="radio" name="payment_method" value="nagad">
+                                <div class="option-content">
+                                    <div class="option-icon nagad">
+                                        <img src="https://nagad.com.bd/wp-content/uploads/2021/01/nagad-logo-small.png"
+                                            alt="Nagad" style="width: 40px; height: 40px; object-fit: contain;">
+                                    </div>
+                                    <div class="option-info">
+                                        <strong>Nagad</strong>
+                                        <span>Send Money to: <strong style="color: #f6921e;">01319899171</strong></span>
+                                    </div>
+                                    <div class="option-check">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <!-- Cash on Delivery -->
+                            <label class="payment-option selected" onclick="selectPayment(this, 'cod')">
+                                <input type="radio" name="payment_method" value="cod" checked>
+                                <div class="option-content">
+                                    <div class="option-icon cod">
+                                        <i class="fas fa-hand-holding-usd"></i>
+                                    </div>
+                                    <div class="option-info">
+                                        <strong>Cash on Delivery</strong>
+                                        <span>Pay when you receive your order</span>
+                                    </div>
+                                    <div class="option-check">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Payment Instructions (shown when bKash/Nagad selected) -->
+                        <div id="mobile-payment-info" class="mobile-payment-info mt-3" style="display: none;">
+                            <div class="alert alert-info mb-0">
+                                <h6><i class="fas fa-info-circle me-2"></i>Payment Instructions:</h6>
+                                <ol class="mb-0 ps-3">
+                                    <li>Open your <strong id="payment-app-name">bKash/Nagad</strong> app</li>
+                                    <li>Select "Send Money"</li>
+                                    <li>Enter number: <strong class="text-primary">01319899171</strong></li>
+                                    <li>Enter amount: <strong class="text-success">৳{{ grand_total|floatformat:0
+                                            }}</strong></li>
+                                    <li>Use your Order ID as reference</li>
+                                    <li>Complete the transaction and confirm your order</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Items Card -->
+                <div class="payment-card animate-fadeInUp" style="animation-delay: 0.2s">
+                    <div class="card-header-custom">
+                        <h5><i class="fas fa-box me-2"></i>Order Items</h5>
+                    </div>
+                    <div class="card-body-custom">
+                        <div class="order-items">
+                            {% for cart_item in cart_items %}
+                            <div class="order-item">
+                                {% if cart_item.product.image %}<img src="{{ cart_item.product.image.url }}"
+                                    alt="Product">{% else %}<img src="{% static 'images/no-image.png' %}"
+                                    alt="No Image">{% endif %}
+                                <div class="item-info">
+                                    <h6>{{ cart_item.product.product_name }}</h6>
+                                    <span class="qty">Qty: {{ cart_item.quantity }}</span>
+                                </div>
+                                <div class="item-price">
+                                    <strong>৳{{ cart_item.sub_total|floatformat:0 }}</strong>
+                                    <small>৳{{ cart_item.product.price|floatformat:0 }} each</small>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="col-lg-4">
+                <div class="summary-card sticky-top animate-fadeInUp" style="animation-delay: 0.3s; top: 100px;">
+                    <div class="card-header-custom">
+                        <h5><i class="fas fa-receipt me-2"></i>Order Summary</h5>
+                    </div>
+                    <div class="card-body-custom">
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span>৳{{ total|floatformat:0 }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Tax (2%)</span>
+                            <span>৳{{ tax|floatformat:0 }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Shipping</span>
+                            <span class="text-success">Free</span>
+                        </div>
+                        <hr>
+                        <div class="summary-row total">
+                            <span>Total</span>
+                            <strong>৳{{ grand_total|floatformat:0 }}</strong>
+                        </div>
+
+                        <button id="make-payment" class="btn btn-primary btn-lg w-100 mt-4">
+                            <i class="fas fa-check-circle me-2"></i>Confirm Order
+                        </button>
+
+                        <div class="secure-badge mt-3">
+                            <i class="fas fa-shield-alt me-2"></i>
+                            <span>Secure checkout - Your data is protected</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
+
+<style>
+    .payment-section {
+        padding: 3rem 0 4rem;
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        min-height: calc(100vh - 200px);
+    }
+
+    /* Progress Steps */
+    .progress-steps {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        max-width: 600px;
+        margin: 0 auto 2rem;
+    }
+
+    .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .step-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: #e2e8f0;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        transition: all 0.3s ease;
+    }
+
+    .step.completed .step-icon {
+        background: linear-gradient(135deg, #10b981, #34d399);
+        color: white;
+    }
+
+    .step.active .step-icon {
+        background: linear-gradient(135deg, #2563eb, #3b82f6);
+        color: white;
+        box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+    }
+
+    .step span {
+        font-size: 0.75rem;
+        color: #64748b;
+        font-weight: 500;
+    }
+
+    .step.active span,
+    .step.completed span {
+        color: #1e293b;
+    }
+
+    .step-line {
+        width: 60px;
+        height: 3px;
+        background: #e2e8f0;
+        margin: 0 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .step-line.completed {
+        background: linear-gradient(135deg, #10b981, #34d399);
+    }
+
+    /* Payment Cards */
+    .payment-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+    }
+
+    .card-header-custom {
+        padding: 1rem 1.5rem;
+        background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .card-header-custom h5 {
+        margin: 0;
+        font-weight: 600;
+        color: #1e293b;
+        font-size: 1rem;
+    }
+
+    .card-body-custom {
+        padding: 1.5rem;
+    }
+
+    /* Address Info */
+    .address-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .info-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        color: #1e293b;
+    }
+
+    .info-row i {
+        color: #2563eb;
+        width: 20px;
+        text-align: center;
+        margin-top: 2px;
+    }
+
+    .info-row.note {
+        background: #fef3c7;
+        padding: 0.75rem;
+        border-radius: 8px;
+        margin-top: 0.5rem;
+    }
+
+    .info-row.note i {
+        color: #f59e0b;
+    }
+
+    /* Payment Methods */
+    .payment-option {
+        display: block;
+        cursor: pointer;
+    }
+
+    .payment-option input {
+        display: none;
+    }
+
+    .option-content {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .payment-option.selected .option-content {
+        border-color: #2563eb;
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.05), rgba(37, 99, 235, 0.02));
+    }
+
+    .option-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        color: white;
+    }
+
+    .option-icon.cod {
+        background: linear-gradient(135deg, #10b981, #34d399);
+    }
+
+    .option-info {
+        flex: 1;
+    }
+
+    .option-info strong {
+        display: block;
+        color: #1e293b;
+    }
+
+    .option-info span {
+        font-size: 0.8rem;
+        color: #64748b;
+    }
+
+    .option-check {
+        color: #e2e8f0;
+        font-size: 1.5rem;
+    }
+
+    .payment-option.selected .option-check {
+        color: #2563eb;
+    }
+
+    /* Order Items */
+    .order-items {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .order-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: #f8fafc;
+        border-radius: 12px;
+    }
+
+    .order-item img {
+        width: 70px;
+        height: 70px;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+
+    .item-info {
+        flex: 1;
+    }
+
+    .item-info h6 {
+        margin: 0 0 0.25rem;
+        color: #1e293b;
+        font-size: 0.9rem;
+    }
+
+    .item-info .variations {
+        margin: 0;
+        font-size: 0.75rem;
+        color: #64748b;
+    }
+
+    .item-info .qty {
+        font-size: 0.8rem;
+        color: #64748b;
+    }
+
+    .item-price {
+        text-align: right;
+    }
+
+    .item-price strong {
+        display: block;
+        color: #1e293b;
+    }
+
+    .item-price small {
+        color: #64748b;
+    }
+
+    /* Summary Card */
+    .summary-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        color: #64748b;
+    }
+
+    .summary-row.total {
+        color: #1e293b;
+        font-size: 1.25rem;
+        padding-top: 1rem;
+    }
+
+    .summary-row.total strong {
+        color: #2563eb;
+    }
+
+    .btn-lg {
+        padding: 1rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+
+    .secure-badge {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        color: #64748b;
+    }
+
+    .secure-badge i {
+        color: #10b981;
+    }
+
+    @media (max-width: 768px) {
+        .progress-steps {
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .step-line {
+            width: 30px;
+        }
+    }
+</style>
 
 <script>
     function getCookie(name) {
@@ -111,7 +523,6 @@
             const cookies = document.cookie.split(';');
             for (let i = 0; i < cookies.length; i++) {
                 const cookie = cookies[i].trim();
-                // Does this cookie string begin with the name we want?
                 if (cookie.substring(0, name.length + 1) === (name + '=')) {
                     cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
                     break;
@@ -127,8 +538,33 @@
     var payment_method = 'COD';
     var redirect_url = "{% url 'order_complete' %}"
 
-    // Send data to backend
+    // Payment selection function
+    function selectPayment(element, method) {
+        // Remove selected from all options
+        document.querySelectorAll('.payment-option').forEach(opt => {
+            opt.classList.remove('selected');
+        });
+        // Add selected to clicked option
+        element.classList.add('selected');
+        // Update payment method
+        payment_method = method.toUpperCase();
+
+        // Show/hide payment instructions
+        const infoDiv = document.getElementById('mobile-payment-info');
+        const appName = document.getElementById('payment-app-name');
+
+        if (method === 'bkash' || method === 'nagad') {
+            infoDiv.style.display = 'block';
+            appName.textContent = method === 'bkash' ? 'bKash' : 'Nagad';
+        } else {
+            infoDiv.style.display = 'none';
+        }
+    }
+
     document.getElementById("make-payment").addEventListener("click", function () {
+        this.disabled = true;
+        this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+
         fetch(url, {
             method: "POST",
             headers: {
@@ -143,7 +579,12 @@
             .then((response) => response.json())
             .then((data) => {
                 window.location.href = redirect_url + '?order_number=' + data.order_number + '&payment_id=' + data.transID;
+            })
+            .catch((error) => {
+                this.disabled = false;
+                this.innerHTML = '<i class="fas fa-check-circle me-2"></i>Confirm Order';
+                alert('Something went wrong. Please try again.');
             });
-    })
+    });
 </script>
 {% endblock %}

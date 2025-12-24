@@ -5,6 +5,7 @@ from .forms import RegistrationForm, UserForm, UserProfileForm
 from .models import UserProfile
 from cart.models import Cart, CartItem
 from cart.views import _cart_id
+from orders.models import Order
 from urllib.parse import urlparse
 
 def register(request):
@@ -16,14 +17,21 @@ def register(request):
             phone_number = form.cleaned_data['phone_number']
             email = form.cleaned_data['email']
             password = form.cleaned_data['password']
-            username = email.split("@")[0]
+            
+            # Generate unique username
+            base_username = email.split("@")[0]
+            username = base_username
+            counter = 1
+            while auth.models.User.objects.filter(username=username).exists():
+                username = f"{base_username}{counter}"
+                counter += 1
+            
             user = auth.models.User.objects.create_user(username=username, email=email, password=password)
             user.first_name = first_name
             user.last_name = last_name
             user.save()
 
             # Create Profile (Signal handles this but we update phone)
-            # Signal creates empty profile.
             profile = UserProfile.objects.get(user=user)
             profile.phone_number = phone_number
             profile.save()
@@ -91,7 +99,89 @@ def logout(request):
 @login_required(login_url='login')
 def dashboard(request):
     userprofile = UserProfile.objects.get(user=request.user)
+    orders = Order.objects.filter(user=request.user, is_ordered=True).order_by('-created_at')
+    orders_count = orders.count()
+    recent_orders = orders[:5]
+    
+    context = {
+        'user': request.user,
+        'userprofile': userprofile,
+        'orders_count': orders_count,
+        'recent_orders': recent_orders,
+    }
+    return render(request, 'accounts/dashboard.html', context)
+
+@login_required(login_url='login')
+def my_orders(request):
+    userprofile = UserProfile.objects.get(user=request.user)
+    orders = Order.objects.filter(user=request.user, is_ordered=True).order_by('-created_at')
+    
+    context = {
+        'userprofile': userprofile,
+        'orders': orders,
+    }
+    return render(request, 'accounts/my_orders.html', context)
+
+@login_required(login_url='login')
+def edit_profile(request):
+    userprofile = UserProfile.objects.get(user=request.user)
+    
+    if request.method == 'POST':
+        # Update User info
+        request.user.first_name = request.POST.get('first_name', '')
+        request.user.last_name = request.POST.get('last_name', '')
+        request.user.save()
+        
+        # Update Profile info
+        userprofile.phone_number = request.POST.get('phone_number', '')
+        userprofile.address_line_1 = request.POST.get('address_line_1', '')
+        userprofile.address_line_2 = request.POST.get('address_line_2', '')
+        userprofile.city = request.POST.get('city', '')
+        userprofile.state = request.POST.get('state', '')
+        userprofile.country = request.POST.get('country', '')
+        
+        # Handle profile picture
+        if 'profile_picture' in request.FILES:
+            userprofile.profile_picture = request.FILES['profile_picture']
+        
+        userprofile.save()
+        messages.success(request, 'Profile updated successfully!')
+        return redirect('edit_profile')
+    
     context = {
         'userprofile': userprofile,
     }
-    return render(request, 'accounts/dashboard.html', context)
+    return render(request, 'accounts/edit_profile.html', context)
+
+@login_required(login_url='login')
+def change_password(request):
+    userprofile = UserProfile.objects.get(user=request.user)
+    
+    if request.method == 'POST':
+        current_password = request.POST.get('current_password')
+        new_password = request.POST.get('new_password')
+        confirm_password = request.POST.get('confirm_password')
+        
+        user = request.user
+        
+        if new_password != confirm_password:
+            messages.error(request, 'Passwords do not match!')
+            return redirect('change_password')
+        
+        if not user.check_password(current_password):
+            messages.error(request, 'Current password is incorrect!')
+            return redirect('change_password')
+        
+        user.set_password(new_password)
+        user.save()
+        
+        # Re-login user after password change
+        auth.login(request, user)
+        messages.success(request, 'Password changed successfully!')
+        return redirect('dashboard')
+    
+    context = {
+        'userprofile': userprofile,
+    }
+    return render(request, 'accounts/change_password.html', context)
+

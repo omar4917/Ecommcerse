@@ -1,0 +1,335 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us - GreatKart{% endblock %}
+
+{% block content %}
+<!-- About Header -->
+<section class="about-header">
+    <div class="container">
+        <div class="header-content">
+            <h1><i class="fas fa-store me-3"></i>About GreatKart</h1>
+            <p>Your trusted destination for quality products</p>
+        </div>
+    </div>
+</section>
+
+<section class="about-section">
+    <div class="container">
+        <!-- Story Section -->
+        <div class="row align-items-center g-5 mb-5">
+            <div class="col-lg-6">
+                <div class="about-content animate-fadeInUp">
+                    <span class="section-badge">Our Story</span>
+                    <h2>Building Trust Through Quality</h2>
+                    <p>GreatKart started with a simple mission: to provide customers with high-quality products at
+                        affordable prices. We believe that everyone deserves access to great products without
+                        compromising on quality.</p>
+                    <p>Since our founding, we've grown from a small local shop to a thriving online marketplace, serving
+                        thousands of happy customers across Bangladesh.</p>
+                    <div class="stats-row">
+                        <div class="stat-item">
+                            <h3>5000+</h3>
+                            <span>Happy Customers</span>
+                        </div>
+                        <div class="stat-item">
+                            <h3>500+</h3>
+                            <span>Products</span>
+                        </div>
+                        <div class="stat-item">
+                            <h3>99%</h3>
+                            <span>Satisfaction</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="about-image">
+                    <div class="image-placeholder">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Values Section -->
+        <div class="values-section">
+            <div class="text-center mb-5">
+                <span class="section-badge">Our Values</span>
+                <h2>What We Stand For</h2>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="value-card">
+                        <div class="value-icon">
+                            <i class="fas fa-gem"></i>
+                        </div>
+                        <h4>Quality First</h4>
+                        <p>We source only the best products to ensure your satisfaction.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="value-card">
+                        <div class="value-icon">
+                            <i class="fas fa-truck"></i>
+                        </div>
+                        <h4>Fast Delivery</h4>
+                        <p>Quick and reliable shipping to your doorstep.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="value-card">
+                        <div class="value-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h4>Secure Shopping</h4>
+                        <p>Your data and payments are always protected.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="value-card">
+                        <div class="value-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <h4>24/7 Support</h4>
+                        <p>Our team is always here to help you.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA Section -->
+        <div class="cta-section">
+            <div class="cta-content">
+                <h2>Ready to Start Shopping?</h2>
+                <p>Explore our wide range of products and find what you need.</p>
+                <a href="{% url 'store' %}" class="btn-cta">
+                    <i class="fas fa-store me-2"></i>Browse Store
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .about-header {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        padding: 4rem 0;
+        color: white;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .about-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at 70% 50%, rgba(245, 158, 11, 0.2) 0%, transparent 50%);
+    }
+
+    .header-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .about-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .about-header p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 1.1rem;
+    }
+
+    .about-section {
+        padding: 4rem 0;
+        background: #f8fafc;
+    }
+
+    .section-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(37, 99, 235, 0.05));
+        color: #2563eb;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+
+    .about-content h2 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 1.5rem;
+    }
+
+    .about-content p {
+        color: #64748b;
+        line-height: 1.8;
+        margin-bottom: 1rem;
+    }
+
+    .stats-row {
+        display: flex;
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    .stat-item h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2563eb;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-item span {
+        color: #64748b;
+        font-size: 0.875rem;
+    }
+
+    .about-image {
+        position: relative;
+    }
+
+    .image-placeholder {
+        width: 100%;
+        height: 400px;
+        background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 8rem;
+        color: white;
+        opacity: 0.9;
+    }
+
+    .values-section {
+        margin-top: 4rem;
+        margin-bottom: 4rem;
+    }
+
+    .values-section h2 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .value-card {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+
+    .value-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .value-icon {
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(37, 99, 235, 0.05));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        font-size: 1.75rem;
+        color: #2563eb;
+    }
+
+    .value-card h4 {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 0.75rem;
+    }
+
+    .value-card p {
+        color: #64748b;
+        font-size: 0.9rem;
+        margin: 0;
+    }
+
+    .cta-section {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        border-radius: 24px;
+        padding: 4rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cta-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.15) 0%, transparent 50%);
+    }
+
+    .cta-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .cta-section h2 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 0.5rem;
+    }
+
+    .cta-section p {
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 2rem;
+    }
+
+    .btn-cta {
+        display: inline-block;
+        background: linear-gradient(135deg, #f59e0b, #fbbf24);
+        color: #1e293b;
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .btn-cta:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(245, 158, 11, 0.3);
+        color: #1e293b;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fadeInUp {
+        animation: fadeInUp 0.6s ease forwards;
+    }
+</style>
+{% endblock %}

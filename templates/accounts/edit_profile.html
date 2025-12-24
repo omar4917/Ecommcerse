@@ -1,0 +1,348 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Profile - GreatKart{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header">
+    <div class="container">
+        <div class="header-content">
+            <h1><i class="fas fa-user-edit me-3"></i>Edit Profile</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Edit Profile</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</section>
+
+<section class="profile-section">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Sidebar -->
+            <aside class="col-lg-3 col-md-4">
+                {% include 'includes/dashboard_sidebar.html' %}
+            </aside>
+
+            <!-- Profile Content -->
+            <main class="col-lg-9 col-md-8">
+                <div class="profile-card animate-fadeInUp">
+                    <div class="card-header-custom">
+                        <h5><i class="fas fa-user me-2"></i>Personal Information</h5>
+                    </div>
+                    <div class="card-body-custom">
+                        <form method="POST" enctype="multipart/form-data">
+                            {% csrf_token %}
+
+                            <!-- Profile Picture -->
+                            <div class="profile-picture-upload">
+                                <div class="current-picture">
+                                    {% if userprofile.profile_picture %}
+                                    <img src="{{ userprofile.profile_picture.url }}" alt="Profile" id="preview-image">
+                                    {% else %}
+                                    <div class="avatar-placeholder" id="avatar-placeholder">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <img src="" alt="Profile" id="preview-image" style="display:none;">
+                                    {% endif %}
+                                    <label for="id_profile_picture" class="upload-overlay">
+                                        <i class="fas fa-camera"></i>
+                                        <span>Change Photo</span>
+                                    </label>
+                                </div>
+                                <input type="file" name="profile_picture" id="id_profile_picture" accept="image/*"
+                                    style="display:none;">
+                            </div>
+
+                            <div class="row g-3">
+                                <!-- First Name -->
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control" id="first_name" name="first_name"
+                                            value="{{ user.first_name }}" placeholder="First Name" required>
+                                        <label for="first_name"><i class="fas fa-user me-2"></i>First Name</label>
+                                    </div>
+                                </div>
+
+                                <!-- Last Name -->
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control" id="last_name" name="last_name"
+                                            value="{{ user.last_name }}" placeholder="Last Name" required>
+                                        <label for="last_name"><i class="fas fa-user me-2"></i>Last Name</label>
+                                    </div>
+                                </div>
+
+                                <!-- Email (Read Only) -->
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="email" class="form-control" id="email" value="{{ user.email }}"
+                                            placeholder="Email" disabled readonly>
+                                        <label for="email"><i class="fas fa-envelope me-2"></i>Email</label>
+                                    </div>
+                                    <small class="text-muted">Email cannot be changed</small>
+                                </div>
+
+                                <!-- Phone -->
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control" id="phone_number" name="phone_number"
+                                            value="{{ userprofile.phone_number }}" placeholder="Phone Number">
+                                        <label for="phone_number"><i class="fas fa-phone me-2"></i>Phone Number</label>
+                                    </div>
+                                </div>
+
+                                <!-- Address Line 1 -->
+                                <div class="col-12">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control" id="address_line_1"
+                                            name="address_line_1" value="{{ userprofile.address_line_1 }}"
+                                            placeholder="Address Line 1">
+                                        <label for="address_line_1"><i class="fas fa-map-marker-alt me-2"></i>Address
+                                            Line 1</label>
+                                    </div>
+                                </div>
+
+                                <!-- Address Line 2 -->
+                                <div class="col-12">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control" id="address_line_2"
+                                            name="address_line_2" value="{{ userprofile.address_line_2 }}"
+                                            placeholder="Address Line 2">
+                                        <label for="address_line_2"><i class="fas fa-map-marker-alt me-2"></i>Address
+                                            Line 2</label>
+                                    </div>
+                                </div>
+
+                                <!-- City -->
+                                <div class="col-md-4">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control" id="city" name="city"
+                                            value="{{ userprofile.city }}" placeholder="City">
+                                        <label for="city"><i class="fas fa-city me-2"></i>City</label>
+                                    </div>
+                                </div>
+
+                                <!-- State -->
+                                <div class="col-md-4">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control" id="state" name="state"
+                                            value="{{ userprofile.state }}" placeholder="State">
+                                        <label for="state"><i class="fas fa-map me-2"></i>State</label>
+                                    </div>
+                                </div>
+
+                                <!-- Country -->
+                                <div class="col-md-4">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control" id="country" name="country"
+                                            value="{{ userprofile.country }}" placeholder="Country">
+                                        <label for="country"><i class="fas fa-globe me-2"></i>Country</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-actions mt-4">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-save me-2"></i>Save Changes
+                                </button>
+                                <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-lg">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</section>
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        padding: 2.5rem 0;
+        color: white;
+        position: relative;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at 20% 50%, rgba(37, 99, 235, 0.2) 0%, transparent 40%);
+    }
+
+    .header-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .page-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .breadcrumb {
+        background: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .breadcrumb-item a {
+        color: rgba(255, 255, 255, 0.7);
+        text-decoration: none;
+    }
+
+    .breadcrumb-item.active {
+        color: #f59e0b;
+    }
+
+    .profile-section {
+        padding: 2rem 0 4rem;
+    }
+
+    .profile-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    .card-header-custom {
+        padding: 1.25rem 1.5rem;
+        background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .card-header-custom h5 {
+        margin: 0;
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .card-body-custom {
+        padding: 2rem;
+    }
+
+    /* Profile Picture Upload */
+    .profile-picture-upload {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .current-picture {
+        position: relative;
+        display: inline-block;
+        width: 150px;
+        height: 150px;
+    }
+
+    .current-picture img,
+    .current-picture .avatar-placeholder {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #e2e8f0;
+    }
+
+    .avatar-placeholder {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4rem;
+        color: white;
+    }
+
+    .upload-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        border-radius: 50%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        cursor: pointer;
+    }
+
+    .upload-overlay i {
+        font-size: 1.5rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .upload-overlay span {
+        font-size: 0.75rem;
+    }
+
+    .current-picture:hover .upload-overlay {
+        opacity: 1;
+    }
+
+    /* Form Styles */
+    .form-floating {
+        margin-bottom: 0;
+    }
+
+    .form-floating .form-control {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 1rem 1rem 0.5rem;
+        height: auto;
+        min-height: 3.5rem;
+    }
+
+    .form-floating .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .form-floating label {
+        color: #64748b;
+        padding: 1rem;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .btn-lg {
+        padding: 0.875rem 2rem;
+        border-radius: 12px;
+        font-weight: 600;
+    }
+</style>
+
+<script>
+    document.getElementById('id_profile_picture').addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const preview = document.getElementById('preview-image');
+                const placeholder = document.getElementById('avatar-placeholder');
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                if (placeholder) placeholder.style.display = 'none';
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
+{% endblock %}
